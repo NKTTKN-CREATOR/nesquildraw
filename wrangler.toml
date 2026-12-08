@@ -1,0 +1,8 @@
+name = "nesquik-draw-bot"
+compatibility_date = "2026-12-08"
+compatibility_flags = ["nodejs_compat"]
+main = ".open-next/worker.js"
+
+[vars]
+TELEGRAM_ADMIN_ID = "8596068951"
+TELEGRAM_BOT_USERNAME = "nesquildrawbot"
