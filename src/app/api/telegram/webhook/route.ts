@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { services } from "@/lib/bot";
+import { parseWebBrief } from "@/lib/web-brief";
 
 type TelegramUpdate = {
-  message?: { chat?: { id?: number }; text?: string; from?: { username?: string; first_name?: string }; photo?: Array<{ file_id: string }>; document?: { file_id: string } };
+  message?: { chat?: { id?: number; type?: string }; text?: string; from?: { username?: string; first_name?: string }; photo?: Array<{ file_id: string }>; document?: { file_id: string } };
   callback_query?: { id: string; data?: string; message?: { chat?: { id?: number } } };
 };
 
@@ -39,6 +40,19 @@ async function handleTelegramUpdate(token: string, update: TelegramUpdate, admin
   if (chatId && message?.text === "/cancel") {
     sessions.delete(chatId);
     await telegram(token, "sendMessage", { chat_id: chatId, text: "Заявка отменена. Для новой заявки используйте /start." });
+    return;
+  }
+  if (chatId && message?.chat?.type === "private" && /^\/brief(?:\r?\n|$)/.test(message.text ?? "")) {
+    const brief = parseWebBrief(message.text ?? "");
+    if (!brief) {
+      await telegram(token, "sendMessage", { chat_id: chatId, text: "Не удалось прочитать бриф. Скопируйте его с сайта целиком или оформите заявку через /start." });
+      return;
+    }
+    sessions.set(chatId, { ...brief, step: "references", references: [] });
+    await telegram(token, "sendMessage", {
+      chat_id: chatId,
+      text: "Бриф принят. Пришлите референсы фотографиями или файлами, затем отправьте /skip для подтверждения. Без референсов можно сразу отправить /skip."
+    });
     return;
   }
   const callback = update.callback_query;
