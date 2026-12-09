@@ -8,12 +8,17 @@
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "typecheck": "tsc --noEmit",
-    "lint": "next lint"
+    "lint": "next lint",
+    "studio:build": "esbuild src/studio.jsx --bundle --minify --define:process.env.NODE_ENV=\\\"production\\\" --outfile=site-static/experience.js",
+    "studio:dev": "wrangler dev -c wrangler.site.toml -c wrangler.toml --local",
+    "studio:deploy": "wrangler d1 migrations apply ORDERS_DB --remote --config wrangler.toml && opennextjs-cloudflare build && wrangler deploy --config wrangler.toml && wrangler deploy --config wrangler.site.toml"
   },
   "dependencies": {
     "@opennextjs/cloudflare": "latest",
+    "animejs": "^4.5.0",
     "grammy": "^1.38.1",
     "lucide-react": "^0.468.0",
+    "motion": "^12.43.0",
     "next": "^15.4.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
@@ -27,6 +32,7 @@
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.7.2",
-    "wrangler": "^4.148.0"
+    "wrangler": "^4.148.0",
+    "esbuild": "0.28.2"
   }
 }

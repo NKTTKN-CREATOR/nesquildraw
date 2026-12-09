@@ -1,8 +1,29 @@
 name = "nesquik-draw-bot"
 compatibility_date = "2026-12-08"
 compatibility_flags = ["nodejs_compat"]
-main = ".open-next/worker.js"
+main = "worker.mjs"
+preview_urls = false
+
+[assets]
+binding = "ASSETS"
+directory = ".open-next/assets"
+
+[[d1_databases]]
+binding = "ORDERS_DB"
+database_name = "nesquildraw-orders"
+database_id = "35b3ee78-4f89-47b7-a4cd-93abb7447455"
+
+[[durable_objects.bindings]]
+name = "TELEGRAM_SESSIONS"
+class_name = "TelegramSession"
+
+[[migrations]]
+tag = "telegram-session-v1"
+new_sqlite_classes = ["TelegramSession"]
 
 [vars]
 TELEGRAM_ADMIN_ID = "8596068951"
 TELEGRAM_BOT_USERNAME = "nesquildrawbot"
+
+[triggers]
+crons = ["17 3 * * *"]
